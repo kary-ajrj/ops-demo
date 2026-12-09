@@ -43,3 +43,33 @@ jobs:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+  staging:
+    needs: image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker pull $IMAGE:${{ github.sha }}
+      - name: Smoke test
+        run: |
+          docker run -d --name smoke -p 8000:8000 \
+            -e GITHUB_GIST_API=https://api.github.com \
+            -e GITHUB_TIMEOUT_SECONDS=10 \
+            -e GITHUB_PER_PAGE=100 \
+            $IMAGE:${{ github.sha }}
+          for i in $(seq 1 15); do
+            curl -fsS localhost:8000/healthz && exit 0
+            sleep 1
+          done
+          docker logs smoke
+          exit 1
+      - run: docker buildx imagetools create --tag $IMAGE:staging $IMAGE:${{ github.sha }}
