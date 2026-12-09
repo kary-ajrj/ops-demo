@@ -40,3 +40,10 @@
 #### Possible enhancements
 - Segregate the `requirements.txt` so that dev deps (like test libraries) are not part of docker image/container.
 - Pagination, caching.
+
+
+#### Github Action workflows
+- `ci/yml` and `'promotion.yml` are the two workflows.
+- First, the unit and integration tests are run in the pipeline. If those succeed, then the docker image is created and pushed into the packages.
+- Thereafter, the same image is tagged as `staging`. Conceptually showing automatic deployment to non-prod environment.
+- Then a manually triggered workflow for production that needs approval and SHA of staging build. Conceptually showing production deployment of the same artefact (promotion).
