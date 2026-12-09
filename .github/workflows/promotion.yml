@@ -1,0 +1,27 @@
+name: Promote to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit SHA to release (full 40 characters)"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    environment: production          # approval prompt appears here
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag as production (same digest, no rebuild)
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}
+          docker buildx imagetools create --tag $IMAGE:production $IMAGE:${{ inputs.sha }}
