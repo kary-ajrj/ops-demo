@@ -64,13 +64,13 @@ jobs:
       - run: docker pull $IMAGE:${{ github.sha }}
       - name: Smoke test
         run: |
-          docker run -d --name smoke -p 8000:8000 \
+          docker run -d --name smoke -p 8080:8080 \
             -e GITHUB_GIST_API=https://api.github.com \
             -e GITHUB_TIMEOUT_SECONDS=10 \
             -e GITHUB_PER_PAGE=100 \
             $IMAGE:${{ github.sha }}
           for i in $(seq 1 15); do
-            curl -fsS localhost:8000/healthz && exit 0
+            curl -fsS localhost:8080/healthz && exit 0
             sleep 1
           done
           docker logs smoke
