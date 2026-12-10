@@ -36,6 +36,8 @@
 - To build docker image `docker build -t gist-api .`
 - To run docker container from that image `docker run --env-file .env --rm -p 8080:8080 gist-api`
 - To debug inside docker container via shell `docker exec -it <containerID> sh`
+- A demo of multi-stage docker file has been added.
+- Test stage runs the test during build `docker build --target test .` and if they succeed the test docker image is created. The advantage of this approach is that the tests are run on the shipped image. Trade-off: slower than running pytest directly, and test reports need extra steps to get out of the build.
 
 #### Possible enhancements
 - Segregate the `requirements.txt` so that dev deps (like test libraries) are not part of docker image/container.
@@ -43,7 +45,7 @@
 
 
 #### Github Action workflows
-- `ci/yml` and `'promotion.yml` are the two workflows.
-- First, the unit and integration tests are run in the pipeline. If those succeed, then the docker image is created and pushed into the packages.
+- `ci.yml` and `promotion.yml` are the two workflows.
+- First, the unit and integration tests are run in the pipeline. If those succeed, then the docker image is created and pushed into the Github container registry.
 - Thereafter, the same image is tagged as `staging`. Conceptually showing automatic deployment to non-prod environment.
 - Then a manually triggered workflow for production that needs approval and SHA of staging build. Conceptually showing production deployment of the same artefact (promotion).
