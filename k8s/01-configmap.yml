@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gist-api-config
+  namespace: gist
+data:
+  GITHUB_GIST_API: "https://api.github.com"
+  GITHUB_TIMEOUT_SECONDS: "10"
+  GITHUB_PER_PAGE: "100"

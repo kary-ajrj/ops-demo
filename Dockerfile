@@ -18,8 +18,8 @@ RUN pytest -q
 # ---- Stage 2: runtime (the image you ship) ----
 FROM base AS runtime
 
-RUN useradd --create-home app_user
-USER app_user
+RUN useradd --system --uid 10001 --no-create-home app_user
+USER 10001
 
 EXPOSE 8080
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]
